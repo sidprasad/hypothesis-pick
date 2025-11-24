@@ -219,9 +219,9 @@ class TestInferImplications:
         # There should be a counterexample for non_negative => positive
         key = ("non_negative", "positive")
         assert key in result.counterexamples
-        # The counterexample should be 0 (or any negative number)
+        # The counterexample should be 0 (non_negative but not positive)
         for ce in result.counterexamples[key]:
-            assert ce >= 0 and ce <= 0  # Should be 0
+            assert ce == 0
 
     def test_requires_at_least_two_predicates(self):
         with pytest.raises(ValueError, match="At least two predicates"):
@@ -356,7 +356,10 @@ class TestEdgeCases:
         assert isinstance(disagreements, list)
 
     def test_mismatched_predicate_names(self):
-        predicates = [is_positive, is_negative := lambda x: x < 0]
+        def is_negative(x: int) -> bool:
+            return x < 0
+        
+        predicates = [is_positive, is_negative]
         with pytest.raises(ValueError, match="predicate_names must match"):
             find_disagreements(
                 predicates,
